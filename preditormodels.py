@@ -50,7 +50,9 @@ class PhishingPredictor:
         final_input = np.concatenate([bert_emb, url_feats], axis=1)
 
 
-        prob = self.xgb_model.predict_proba(final_input)[0][1]
+
+
+        prob = self.xgb_model.inplace_predict(final_input)[0][1]
 
         prediction = "PHISHING" if prob > 0.5 else "SAFE"
         
