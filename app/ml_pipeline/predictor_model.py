@@ -1,8 +1,8 @@
 from transformers import DistilBertTokenizerFast, DistilBertForSequenceClassification
 import torch
-from config import URL_FEATURES ,device
+from app.core.config import URL_FEATURES ,device
 import numpy as np
-from pipeline import EmailFeatureExtractor
+from app.ml_pipeline.pipeline import EmailFeatureExtractor
 import joblib
 import xgboost as xgb
 class PhishingPredictor:
@@ -48,9 +48,6 @@ class PhishingPredictor:
         
         # Step 4: Concatenate [BERT (768) + URL (19)] = 787 Features
         final_input = np.concatenate([bert_emb, url_feats], axis=1)
-
-
-
 
         prob = self.xgb_model.predict_proba(final_input)[0][1]
 

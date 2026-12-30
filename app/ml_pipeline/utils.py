@@ -40,13 +40,13 @@ def extract_urls_from_body(row):
     return ""
 
 
-#       --- 2. URL COUNT ---
+#   URL COUNT 
 
 
 def count_urls(cell):
     return 0 if cell == "" else cell.count(" [NEXT]") + 1
 
-#--- 3. ATTACHMENT EXTRACTION ---
+# ATTACHMENT EXTRACTION 
 
 
 def extract_attachment_names(body):
@@ -55,7 +55,7 @@ def extract_attachment_names(body):
     return "\n".join(found) if found else ""
 
 
-# --- 4. CLEANED TEXT BUILDING ---
+# CLEANED TEXT BUILDING 
 
 
 def create_combined_text(row):
@@ -68,7 +68,7 @@ def create_combined_text(row):
     return f"[SSUB] {subject.strip()} [ESUB] [SBODY] {body.strip()} [EBODY]"
 
 
-#--- 5. IP ADDRESS DETECTION ---
+# IP ADDRESS DETECTION 
 
 
 def having_ip_address(url):
@@ -81,7 +81,7 @@ def having_ip_address(url):
     )
     return 1 if match else 0
 
-#     --- 6. BASIC URL FEATURES (LENGTH / SUBDOMAIN) ---
+#   BASIC URL FEATURES (LENGTH / SUBDOMAIN) 
 
 
 def split_urls(sample):
@@ -118,14 +118,14 @@ def extract_basic_url_stats(sample):
     ],
     index=['url_length_max','url_length_avg','url_subdom_max','url_subdom_avg'])
 
-#        --- 7. SHORT URL COUNT ---
+#      SHORT URL COUNT 
 
 
 def count_shortened_urls(sample):
     urls = split_urls(sample)
     return sum(1 for u in urls if SHORTENING_PATTERN.search(u))
 
-#        --- 8. SUSPICIOUS KEYWORD COUNT ---
+#    SUSPICIOUS KEYWORD COUNT 
 
 
 def suspicious_words_count(sample):
@@ -133,7 +133,7 @@ def suspicious_words_count(sample):
     return sum(1 for u in urls if SUSPICIOUS_PATTERN.search(u))
 
 
-#     --- 9. DOT COUNT FEATURES ---
+#      DOT COUNT FEATURES 
 
 
 def dot_count(url): return url.count('.')
@@ -147,7 +147,7 @@ def extract_dot_features(sample):
                      index=['dot_count_max','dot_count_avg'])
 
 
-# 10. GENERIC CHARACTER-COUNT FEATURES ---
+# GENERIC CHARACTER-COUNT FEATURES 
 
 
 def char_count(url, char): 

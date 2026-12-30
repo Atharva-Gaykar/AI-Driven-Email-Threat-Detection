@@ -1,7 +1,7 @@
 import pandas as pd
 import re
-from utils import *
-from config import URL_FEATURES
+from app.ml_pipeline.utils import *
+from app.core.config import URL_FEATURES
 
 class EmailFeatureExtractor:
     def __init__(self):
@@ -15,30 +15,29 @@ class EmailFeatureExtractor:
         df['URL'] = df.apply(extract_urls_from_body, axis=1)
         df['URL_COUNT'] = df['URL'].apply(count_urls)
         
-        
 
-        # 2. Combined Text for BERT
+        #  Combined Text for BERT
         df['text_combined'] = df.apply(create_combined_text, axis=1)
 
-        # 3. IP Address Detection
+        # IP Address Detection
         df['USE_OF_IP'] = df['URL'].apply(
             lambda x: having_ip_address(x) if x else 0
         )
 
-        # 4. Basic URL Stats
+        # Basic URL Stats
         # Note: We apply result_type='expand' if utils returns a Series
         stats = df['URL'].apply(extract_basic_url_stats)
         df[['url_length_max', 'url_length_avg', 'url_subdom_max', 'url_subdom_avg']] = stats
 
-        # 5. Shorteners & Suspicious Keywords
+        #  Shorteners & Suspicious Keywords
         df['short_url_count'] = df['URL'].apply(count_shortened_urls)
         df['sus_url_count'] = df['URL'].apply(suspicious_words_count)
         df['sus_url_flag'] = (df['sus_url_count'] > 0).astype(int)
 
-        # 6. Dot Features
+        # Dot Features
         df[['dot_count_max', 'dot_count_avg']] = df['URL'].apply(extract_dot_features)
 
-        # 7. Generic Character Counts
+        #  Generic Character Counts
         char_map = {'perc': '%', 'ques': '?', 'hyphen': '-', 'equal': '='}
         for name, char in char_map.items():
             df[[f'{name}_max', f'{name}_avg']] = df['URL'].apply(
