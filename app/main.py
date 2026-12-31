@@ -1,16 +1,22 @@
-from app.ml_pipeline.predictor_model import PhishingPredictor
-import re
-from fastapi import FastAPI,HTTPException
+import logging
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, field_validator
 from app.core.config import XGB_MODEL_PATH, BERT_MODEL_PATH
 from app.core.models import EmailRequest
+from app.ml_pipeline.predictor_model import PhishingPredictor
 
 
+logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Phishing Detection API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.predictor = PhishingPredictor(BERT_MODEL_PATH, XGB_MODEL_PATH)
+    yield
 
 
+app = FastAPI(title="Phishing Detection API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,10 +27,6 @@ app.add_middleware(
 )
 
 
-# Load models once
-predictor = PhishingPredictor(BERT_MODEL_PATH, XGB_MODEL_PATH)
-
-
 @app.get("/")
 def read_root():
     return {"message": "Phishing Detection API is running."}
@@ -32,19 +34,12 @@ def read_root():
 
 @app.post("/predict")
 def get_prediction(email: EmailRequest):
-    """
-    Predict whether an email is phishing or legitimate.
-    """
     try:
-        return predictor.predict(email.subject,email.body)
-    except Exception as e:
-        raise HTTPException(status_code=500,detail=str(e))
+        return app.state.predictor.predict(email.subject, email.body)
+    except Exception:
+        logger.exception("Prediction failed")
+        raise HTTPException(status_code=500, detail="Prediction failed")
 
-
-
-
-
-# Run Server
 
 if __name__ == "__main__":
     import uvicorn

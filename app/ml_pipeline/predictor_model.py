@@ -37,16 +37,16 @@ class PhishingPredictor:
             return outputs.last_hidden_state[:, 0, :].cpu().numpy()
 
     def predict(self, subject: str, body: str):
-        # Step 1: Extract all features using your pipeline
+        # Extract all features using your pipeline
         processed_df = self.extractor.transform(subject, body)
         
-        # Step 2: Get BERT Embeddings for text_combined
+        # Get BERT Embeddings for text_combined
         bert_emb = self.get_cls_embedding(processed_df['text_combined'].iloc[0])
         
-        # Step 3: Get Numerical features (the 19 URL features)
+        #  Get Numerical features (the 19 URL features)
         url_feats = processed_df[URL_FEATURES].to_numpy(dtype=np.float32)
         
-        # Step 4: Concatenate [BERT (768) + URL (19)] = 787 Features
+        #  Concatenate [BERT (768) + URL (19)] = 787 Features
         final_input = np.concatenate([bert_emb, url_feats], axis=1)
 
         prob = self.xgb_model.predict_proba(final_input)[0][1]
