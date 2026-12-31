@@ -10,13 +10,13 @@ class PhishingPredictor:
         print("[INFO] Initializing Models...")
         self.device = device
         
-        # 1. Load BERT components
+        #  Load BERT components
         self.tokenizer = DistilBertTokenizerFast.from_pretrained(bert_path)
         self.bert_model = DistilBertForSequenceClassification.from_pretrained(bert_path)
         self.bert_model.to(self.device)
         self.bert_model.eval()
 
-        # 2. Load XGBoost Classifier
+        # Load XGBoost Classifier
         # Use load_model for .json/.model or joblib for .pkl
         
         self.xgb_model = xgb.XGBClassifier()
